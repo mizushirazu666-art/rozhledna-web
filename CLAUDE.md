@@ -115,6 +115,13 @@ Komunikace s Lukášem (redaktor/majitel) česky; kód, komentáře a commity
   (návrhy v pipeline `docs/propagace/vanocni-strom-navrhy/`); rozsahy dat
   psát „14. 12. - 20. 12.“ (pomlčka s mezerami – přání Lukáše). Dlaždice v Rozcestníku místo „Pošlete fotku“
   do 21. 12. Mezititulek v Telo: odstavec „## Text“.
+- Galerie „Stromky našich čtenářů 2026“ (6. 12. 2026, Lukáš): `/stromky/` – domácí
+  stromky, fotky přes `/poslete-fotku/?akce=stromek` do 26. 12. (Fotobanka, Poznamka
+  „galerie:stromky-ctenaru-2026“, popis = věta čtenáře o stromku); redakce schválené
+  zmenší do `public/stromky/2026/<region>-<n>.jpg` a zapíše do
+  `src/data/stromky-ctenaru-2026.json` (průběžně, FB album s každou dávkou).
+  Hlasování zatím ne (Lukáš nechal otevřené), soutěž obcí se vyhodnotí ~18. 12.
+  Dlaždice v Rozcestníku vede na galerii (soutěž obcí jen při hlasování s kandidáty).
 - `src/lib/odkazy.ts` – v poli Telo se zápis `[text](adresa)` vykreslí jako
   odkaz (jen `/…` a http(s)); použito např. v článku „Volební víkend“.
 - `src/lib/bloky.ts` + `src/components/MapaHodnoty.astro` (8. 10. 2026, přání

@@ -4,6 +4,7 @@
 // Kam vyrazit tu není – hned pod rozcestníkem je blok s akcemi (AkceVyhled).
 import { getVolnaMista } from '../lib/prace';
 import soutez from '../data/vanocni-strom-2026.json';
+import galerie from '../data/stromky-ctenaru-2026.json';
 
 const { mista } = await getVolnaMista();
 const dlazdice = [
@@ -17,15 +18,27 @@ const dlazdice = [
   },
   { href: '/poslete-fotku/', ikona: '📷', nazev: 'Pošlete fotku', text: 'Z vaší obce – rádi ji zveřejníme' },
 ];
-// Soutěž Nejhezčí vánoční strom (17. 11. – 21. 12. 2026) místo dlaždice
-// „Pošlete fotku“ – fotky do soutěže jdou přes stejný formulář.
+// Vánoce 2026 místo dlaždice „Pošlete fotku“ (obě akce jdou přes stejný
+// formulář): galerie Stromky našich čtenářů (6. 12. 2026 – soutěž obecních
+// stromů se nechytla), jen při hlasování a vyhlášení soutěže obcí, pokud v ní
+// za region nějaký strom je, má dlaždici soutěž.
 const dnes = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
-if (dnes <= soutez.vyhlaseni) {
+const regionKlic = (process.env.ROZHLEDNA_REGION || 'chrudimsko').trim().toLowerCase();
+const kandidati = ((soutez as Record<string, unknown>)[regionKlic] as unknown[]) || [];
+const stromky = ((galerie as Record<string, unknown>)[regionKlic] as unknown[]) || [];
+if (kandidati.length > 0 && dnes >= soutez.hlasovani_od && dnes <= soutez.vyhlaseni) {
   dlazdice[3] = {
     href: '/vanocni-strom/',
     ikona: '🎄',
     nazev: 'Nejhezčí vánoční strom',
-    text: dnes <= soutez.prijem_do ? 'Pošlete fotku stromu z vaší obce' : dnes < soutez.hlasovani_od ? 'Hlasování začíná 14. 12.' : dnes <= soutez.hlasovani_do ? 'Hlasujte pro svou obec!' : 'Výsledky soutěže',
+    text: dnes <= soutez.hlasovani_do ? 'Hlasujte pro svou obec!' : 'Výsledky soutěže',
+  };
+} else if (dnes <= '2027-01-06') {
+  dlazdice[3] = {
+    href: '/stromky/',
+    ikona: '🎄',
+    nazev: 'Stromky čtenářů',
+    text: dnes <= galerie.prijem_do ? 'Pošlete fotku svého stromku' : 'Galerie stromků z obcí',
   };
 }
 ---

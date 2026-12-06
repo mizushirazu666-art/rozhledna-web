@@ -51,7 +51,9 @@ export default async function handler(req, res) {
 
   // Soutěž (17. 11. 2026): /poslete-fotku/?soutez=vanocni-strom → štítek do
   // Poznamky, podle něj redakce fotky do soutěže najde.
-  const soutez = d.soutez === 'vanocni-strom' ? 'soutez:vanocni-strom-2026 – ' : '';
+  // Galerie Stromky našich čtenářů (6. 12. 2026): /poslete-fotku/?akce=stromek.
+  const soutez =
+    d.soutez === 'vanocni-strom' ? 'soutez:vanocni-strom-2026 – ' : d.soutez === 'stromek-doma' ? 'galerie:stromky-ctenaru-2026 – ' : '';
   const hlavicky = { Authorization: `Bearer ${klic}`, 'Content-Type': 'application/json' };
   const dnes = new Date().toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague' });
   const zalozeni = await fetch(`https://api.airtable.com/v0/${baze}/${encodeURIComponent(TABULKA)}`, {

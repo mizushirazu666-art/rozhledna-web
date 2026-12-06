@@ -1,0 +1,6 @@
+{
+  "_comment": "Galerie Stromky našich čtenářů 2026 (6. 12. 2026, přání Lukáše). Fotky domácích stromků posílají čtenáři přes /poslete-fotku/?akce=stromek (Fotobanka, Poznamka „galerie:stromky-ctenaru-2026“) do 26. 12. Redakce schválené fotky zmenší (max. 1600 px, JPEG q80), uloží do public/stromky/2026/<region>-<n>.jpg a přidá sem: {foto, obec, autor (jen jméno, bez „Foto:“), popis (věta čtenáře), pridano (YYYY-MM-DD)}. Hlasování zatím ne (Lukáš nechal otevřené).",
+  "prijem_do": "2026-12-26",
+  "chrudimsko": [],
+  "hlinecko": []
+}

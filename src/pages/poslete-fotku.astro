@@ -23,6 +23,13 @@ import taxonomie from '../data/taxonomie.json';
       13. prosince. Od 14. do 20. prosince se o vítězi hlasuje na <a href="/vanocni-strom/">stránce soutěže</a>.
     </div>
 
+    <div id="stromek-info" class="soutez" hidden>
+      🎄 <strong>Stromky našich čtenářů 2026.</strong> Pošlete fotku svého vánočního stromku a do pole níže
+      připište pár slov o něm – třeba odkud je nejstarší ozdoba nebo kdo ho zdobil. Fotky přijímáme do
+      26. prosince a postupně je přidáváme do <a href="/stromky/">galerie stromků</a>. Prosíme o fotky
+      stromku, ne tváří.
+    </div>
+
     <form id="foto-form" class="formular" novalidate>
       <label class="pole">
         <span>Fotka <em>*</em></span>
@@ -32,7 +39,7 @@ import taxonomie from '../data/taxonomie.json';
       <img id="nahled" class="nahled" alt="" hidden />
 
       <label class="pole">
-        <span>Co je na fotce <em>*</em></span>
+        <span id="popis-nazev">Co je na fotce <em>*</em></span>
         <input type="text" name="popis" maxlength="200" placeholder="Např. Zámek Slatiňany od rybníka" required />
       </label>
 
@@ -87,10 +94,16 @@ import taxonomie from '../data/taxonomie.json';
   const nahled = document.getElementById('nahled') as HTMLImageElement;
   const nacteno = Date.now();
   let fotka: { data: string; typ: string; nazev: string } | null = null;
-  const soutez = new URLSearchParams(location.search).get('soutez') === 'vanocni-strom' ? 'vanocni-strom' : '';
-  if (soutez) {
+  const parametry = new URLSearchParams(location.search);
+  // Soutěž obcí (?soutez=vanocni-strom) a galerie domácích stromků (?akce=stromek, 6. 12. 2026).
+  const soutez = parametry.get('soutez') === 'vanocni-strom' ? 'vanocni-strom' : parametry.get('akce') === 'stromek' ? 'stromek-doma' : '';
+  if (soutez === 'vanocni-strom') {
     (document.getElementById('soutez-info') as HTMLDivElement).hidden = false;
     form.popis.placeholder = 'Např. Vánoční strom na návsi';
+  } else if (soutez === 'stromek-doma') {
+    (document.getElementById('stromek-info') as HTMLDivElement).hidden = false;
+    (document.getElementById('popis-nazev') as HTMLSpanElement).innerHTML = 'Pár slov o vašem stromku <em>*</em>';
+    form.popis.placeholder = 'Např. Nejstarší ozdoba je po prababičce, letos zdobily hlavně děti';
   }
 
   async function zmensi(soubor: File) {

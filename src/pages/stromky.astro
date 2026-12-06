@@ -1,0 +1,167 @@
+---
+/**
+ * Galerie „Stromky našich čtenářů 2026“ (6. 12. 2026, přání Lukáše – soutěž
+ * obecních stromů se nechytla, domácí stromek vyfotí každý). Fotky se posílají
+ * přes /poslete-fotku/?akce=stromek do 26. 12. (Ježíšek nosí stromky i 24. 12.),
+ * redakce je po schválení přidá do src/data/stromky-ctenaru-2026.json.
+ * Galerie roste průběžně, fotky jsou seskupené podle obcí. Bez hlasování.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import region from '../data/region.json';
+import galerie from '../data/stromky-ctenaru-2026.json';
+import soutez from '../data/vanocni-strom-2026.json';
+
+type Stromek = { foto: string; obec: string; autor: string; popis?: string; pridano?: string };
+const regionKlic = (process.env.ROZHLEDNA_REGION || 'chrudimsko').trim().toLowerCase();
+const stromky = (((galerie as Record<string, unknown>)[regionKlic] as Stromek[]) || []).slice();
+// Obce podle počtu fotek, uvnitř obce nejnovější nahoře.
+const podleObci = new Map<string, Stromek[]>();
+for (const s of stromky.sort((a, b) => (b.pridano || '').localeCompare(a.pridano || ''))) {
+  if (!podleObci.has(s.obec)) podleObci.set(s.obec, []);
+  podleObci.get(s.obec)!.push(s);
+}
+const obce = [...podleObci.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'cs'));
+const datum = (iso: string) => {
+  const [, m, d] = iso.split('-').map(Number);
+  return `${d}. ${m}.`;
+};
+const nadpis = `Stromky našich čtenářů 2026`;
+const dnes = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+const soutezBezi = dnes <= soutez.vyhlaseni;
+const obrazek = stromky[0]?.foto || `/vanocni-strom/strom2-${regionKlic}.jpg`;
+---
+<BaseLayout title={`${nadpis} – ${region.nazev}`} obrazek={obrazek} description={`Jak letos zdobíte? Pošlete fotku svého vánočního stromku a pár slov o něm – ukážeme ho v galerii stromků z ${region.genitiv}. Fotky posílejte do ${datum(galerie.prijem_do)}.`}>
+  <div class="container stromky" data-prijem-do={galerie.prijem_do}>
+    <span class="kicker kicker--zelena">Pro čtenáře</span>
+    <h1>🎄 {nadpis}</h1>
+    <p class="uvod">
+      Každý stromek doma je jiný: jedle až ke stropu, malý smrček na stole, ozdoby po babičce nebo ty,
+      které letos vyrobily děti. Pochlubte se, jak zdobíte vy! Pošlete fotku svého stromku a připište
+      k ní pár slov – co je na něm zvláštního, odkud je nejstarší ozdoba, kdo ho zdobil. Ukážeme ho tady
+      v galerii stromků z {region.genitiv}, s vaším jménem a obcí.
+    </p>
+
+    <div class="cta" data-prijem>
+      <a class="tlacitko" href="/poslete-fotku/?akce=stromek">📷 Poslat fotku stromku</a>
+      <p>
+        Fotky posílejte do <strong>{datum(galerie.prijem_do)}</strong> – klidně až o svátcích, až vám stromek
+        přinese Ježíšek. Galerie poroste každých pár dní. Prosíme o fotky stromku, ne tváří; děti u stromku
+        zveřejníme jen se souhlasem rodičů.
+      </p>
+    </div>
+
+    {obce.length > 0 ? (
+      <section class="galerie" aria-label="Galerie stromků">
+        <p class="pocet">Zatím {stromky.length} {stromky.length === 1 ? 'stromek' : stromky.length <= 4 ? 'stromky' : 'stromků'} z {obce.length} {obce.length === 1 ? 'obce' : 'obcí'}</p>
+        {obce.length > 1 && (
+          <div class="filtr" role="group" aria-label="Obec">
+            <button type="button" class="aktivni" data-obec="">Všechny obce</button>
+            {obce.map(([obec, s]) => <button type="button" data-obec={obec}>{obec} ({s.length})</button>)}
+          </div>
+        )}
+        {obce.map(([obec, s]) => (
+          <section class="obec" data-obec={obec}>
+            <h2>{obec}</h2>
+            <div class="mrizka">
+              {s.map((st) => (
+                <figure class="karta">
+                  <a href={st.foto} target="_blank" rel="noopener"><img src={st.foto} alt={`Vánoční stromek – ${st.obec}`} loading="lazy" /></a>
+                  <figcaption>
+                    {st.popis && <p class="karta__popis">„{st.popis}“</p>}
+                    <p class="karta__autor">{st.autor}, {st.obec}</p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        ))}
+      </section>
+    ) : (
+      <p class="prazdne">Galerie se právě otevírá. První stromky tu přibudou, jakmile nám je pošlete – buďte mezi prvními!</p>
+    )}
+
+    <div class="sdilet">
+      <p><strong>Ukažte galerii rodině a sousedům</strong> – třeba tam najdou i ten svůj.</p>
+      <button type="button" id="sdilet">Sdílet galerii</button>
+      <span id="stav" role="status" aria-live="polite"></span>
+    </div>
+
+    {soutezBezi && (
+      <p class="soutez">
+        Máte i fotku vánočního stromu z návsi? Ta patří do soutěže{' '}
+        <a href="/vanocni-strom/">Nejhezčí vánoční strom {region.genitiv}</a>.
+      </p>
+    )}
+  </div>
+</BaseLayout>
+
+<script>
+  const koren = document.querySelector('.stromky') as HTMLElement;
+  const dnes = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+  if (dnes > koren.dataset.prijemDo!) {
+    document.querySelectorAll<HTMLElement>('[data-prijem]').forEach((el) => (el.hidden = true));
+  }
+
+  const tlacitka = [...document.querySelectorAll<HTMLButtonElement>('.filtr button')];
+  for (const b of tlacitka) {
+    b.addEventListener('click', () => {
+      tlacitka.forEach((t) => t.classList.toggle('aktivni', t === b));
+      document.querySelectorAll<HTMLElement>('section.obec').forEach((s) => {
+        s.hidden = Boolean(b.dataset.obec) && s.dataset.obec !== b.dataset.obec;
+      });
+    });
+  }
+
+  document.getElementById('sdilet')?.addEventListener('click', async () => {
+    const data = { title: document.title, url: location.origin + location.pathname };
+    const stav = document.getElementById('stav');
+    try {
+      if (navigator.share) return await navigator.share(data);
+      await navigator.clipboard.writeText(data.url);
+      if (stav) stav.textContent = 'Odkaz je zkopírovaný.';
+    } catch {
+      /* sdílení zrušeno */
+    }
+  });
+</script>
+
+<style>
+  .stromky { max-width: 1000px; padding-top: 48px; padding-bottom: 64px; display: flex; flex-direction: column; gap: 22px; }
+  .stromky h1 { font-size: 36px; line-height: 1.2; }
+  .uvod { font-size: 18px; line-height: 1.6; margin: 0; max-width: 720px; color: var(--barva-text-tlumena-tmavsi); }
+  .cta { background: #F1E7D8; border-left: 4px solid var(--barva-zelena); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .cta p { margin: 0; font-size: 15px; line-height: 1.5; }
+  .tlacitko, .sdilet button {
+    align-self: flex-start; font: inherit; font-weight: 700; color: #fff; background: var(--barva-zelena);
+    border: 0; padding: 12px 22px; cursor: pointer; text-decoration: none; border-radius: 6px;
+  }
+  .galerie { display: flex; flex-direction: column; gap: 18px; }
+  .pocet { margin: 0; font-weight: 700; color: var(--barva-zelena); }
+  .filtr { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filtr button {
+    font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    background: #fff; border: 1px solid var(--barva-ramecek); color: var(--barva-text);
+  }
+  .filtr button.aktivni { background: var(--barva-zelena); border-color: var(--barva-zelena); color: #fff; }
+  .obec h2 { font-size: 24px; margin: 8px 0 10px; }
+  .mrizka { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+  .karta { margin: 0; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.07); display: flex; flex-direction: column; }
+  .karta img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
+  .karta figcaption { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .karta__popis { margin: 0; font-size: 15px; line-height: 1.45; font-style: italic; }
+  .karta__autor { margin: 0; font-size: 13px; color: var(--barva-text-tlumena); }
+  .prazdne { font-size: 16px; margin: 0; color: var(--barva-text-tlumena); }
+  .sdilet { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .sdilet p { margin: 0; }
+  #stav { font-weight: 700; color: var(--barva-zelena); }
+  .soutez { font-size: 15px; margin: 0; }
+  .soutez a { color: var(--barva-terakota); font-weight: 700; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 900px) {
+    .stromky { padding-top: 24px; }
+    .stromky h1 { font-size: 27px; }
+    .mrizka { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .karta figcaption { padding: 8px 10px 10px; }
+  }
+</style>

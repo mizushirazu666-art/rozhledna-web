@@ -115,6 +115,7 @@ Komunikace s Lukášem (redaktor/majitel) česky; kód, komentáře a commity
   (návrhy v pipeline `docs/propagace/vanocni-strom-navrhy/`); rozsahy dat
   psát „14. 12. - 20. 12.“ (pomlčka s mezerami – přání Lukáše). Dlaždice v Rozcestníku místo „Pošlete fotku“
   do 21. 12. Mezititulek v Telo: odstavec „## Text“.
+- **Soutěž „Nejhezčí vánoční strom 2026“ zrušena 15. 12. 2026** (Lukáš): nepřišla žádná fotka obecního stromu, hlasování se nekonalo. `/vanocni-strom/` je jen archivní oznámení s odkazem na `/stromky/` (JSON `zruseno: true`, mimo sitemap); původní stránka s hlasováním v historii gitu, `api/hlasovat.js` zůstává nevyužitý.
 - Galerie „Stromky našich čtenářů 2026“ (6. 12. 2026, Lukáš): `/stromky/` – domácí
   stromky, fotky přes `/poslete-fotku/?akce=stromek` do 26. 12. (Fotobanka, Poznamka
   „galerie:stromky-ctenaru-2026“, popis = věta čtenáře o stromku); redakce schválené

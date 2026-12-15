@@ -27,7 +27,7 @@ const datum = (iso: string) => {
 };
 const nadpis = `Stromky našich čtenářů 2026`;
 const dnes = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
-const soutezBezi = dnes <= soutez.vyhlaseni;
+const soutezBezi = !(soutez as { zruseno?: boolean }).zruseno && dnes <= soutez.vyhlaseni;
 const obrazek = stromky[0]?.foto || `/vanocni-strom/strom2-${regionKlic}.jpg`;
 ---
 <BaseLayout title={`${nadpis} – ${region.nazev}`} obrazek={obrazek} description={`Jak letos zdobíte? Pošlete fotku svého vánočního stromku a pár slov o něm – ukážeme ho v galerii stromků z ${region.genitiv}. Fotky posílejte do ${datum(galerie.prijem_do)}.`}>
